@@ -20,6 +20,7 @@ optical flow, FFT analysis) and requires no ML models or GPU.
 
 ## Table of Contents
 
+- [Quick start](#quick-start)
 - [Prerequisites](#prerequisites)
 - [Setup](#setup)
 - [Configuration](#configuration)
@@ -31,6 +32,39 @@ optical flow, FFT analysis) and requires no ML models or GPU.
 - [Environment variables](#environment-variables)
 - [Known issues / caveats](#known-issues--caveats)
 - [Building a standalone executable](#building-a-standalone-executable)
+
+---
+
+## Quick start
+
+The full sequence, in order (Linux / macOS). Each step is detailed in the
+sections below.
+
+1. Install the [prerequisites](#prerequisites): Python 3.9+, `ffmpeg`,
+   `tkinter` and a JavaScript runtime (`deno` or `node`).
+2. Clone the repository and enter it:
+   ```bash
+   git clone https://github.com/gorkafebe/360-Video-Manager.git
+   cd 360-Video-Manager
+   ```
+3. Create the virtualenv and install dependencies:
+   ```bash
+   ./scripts/setup.sh
+   source .venv/bin/activate
+   ```
+4. Create your configuration file (the setup script does **not** do this):
+   ```bash
+   cp .env.example .env
+   ```
+5. Edit `.env` and fill in your credentials — see
+   [Obtaining the credentials](#obtaining-the-credentials).
+6. Launch the app:
+   ```bash
+   python -m app.main
+   ```
+
+`.env` is only read at startup: if you edit it while the app is running,
+close the app and launch it again.
 
 ---
 
@@ -67,6 +101,15 @@ optical flow, FFT analysis) and requires no ML models or GPU.
 
 ### Option A — one command
 
+First clone the repository and enter it (skip if you already have it):
+
+```bash
+git clone https://github.com/gorkafebe/360-Video-Manager.git
+cd 360-Video-Manager
+```
+
+Then run:
+
 ```bash
 ./scripts/setup.sh
 source .venv/bin/activate
@@ -75,6 +118,14 @@ source .venv/bin/activate
 `scripts/setup.sh` checks for `python3` and `ffmpeg` on `PATH`, creates
 `.venv` if it doesn't exist, installs the runtime dependencies from
 `requirements.txt`, and verifies `tkinter` is importable.
+
+> **Note**: the script does **not** check for the JavaScript runtime
+> (`deno`/`node`) and does **not** create `.env`. Verify the runtime with
+> `deno --version` or `node --version` (without it, downloads fail later
+> with `HTTP 403 Forbidden`), and create `.env` as described in
+> [Configuration](#configuration).
+>
+> `setup.sh` is a bash script; on Windows use Option B instead.
 
 ### Option B — manual
 
@@ -130,6 +181,28 @@ All variables are optional for detection-only workflows; YouTube search and
 MediaCMS upload will fail gracefully with a clear error when their
 credentials are missing. The full reference of every recognised variable is
 in [Environment variables](#environment-variables) below.
+
+`.env` is read only once, at startup: after editing it, restart the app.
+
+### Obtaining the credentials
+
+- **`YOUTUBE_API_KEY`** — needed for the **Buscar** (search) button.
+  1. Go to the [Google Cloud Console](https://console.cloud.google.com/) and
+     create (or select) a project.
+  2. In **APIs & Services → Library**, enable **YouTube Data API v3**.
+  3. In **APIs & Services → Credentials**, click **Create credentials → API
+     key** and paste the key into `.env`.
+- **`CMS_API_URL`** — the media endpoint of your MediaCMS instance, i.e.
+  `https://<your-mediacms-host>/api/v1/media`.
+- **`CMS_USER` / `CMS_PASSWORD`** — the username and password of a MediaCMS
+  account allowed to upload media.
+- **`CMS_TOKEN`** — *optional*. If set, it is sent as the `X-CSRFToken`
+  header on uploads. Leave it empty unless your MediaCMS instance requires
+  a CSRF token (you can copy it from the `csrftoken` cookie after logging
+  into MediaCMS in a browser).
+
+Without the YouTube key the app still starts, but search will not work;
+without the MediaCMS values, **⬆ Subir** (upload) will not work.
 
 ---
 
